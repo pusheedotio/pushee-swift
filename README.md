@@ -1,5 +1,7 @@
 # Pushee Swift SDK
 
+[![CI](https://github.com/pusheedotio/pushee-swift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pusheedotio/pushee-swift/actions/workflows/ci.yml)
+
 Push notifications for iOS apps through Pushee. iOS 15+, Swift 5.9+, SwiftPM. No dependencies.
 
 Three libraries:

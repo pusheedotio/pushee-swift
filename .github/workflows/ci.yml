@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to test (the release workflow passes the tag)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Swift tests (macOS host)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - run: swift --version
+      - name: Build
+        run: swift build --build-tests
+      - name: Test
+        run: swift test --skip-build
+      - name: Example (macOS command-line check)
+        working-directory: Example
+        run: swift build
+
+  ios:
+    name: iOS build
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Build every library for iOS and the iOS simulator
+        run: |
+          set -o pipefail
+          for destination in 'generic/platform=iOS' 'generic/platform=iOS Simulator'; do
+            xcodebuild build -scheme Pushee-Package -destination "$destination" \
+              CODE_SIGNING_ALLOWED=NO -skipPackagePluginValidation -quiet
+          done
+      - name: Example sources for iOS
+        working-directory: Example
+        run: xcodebuild build -scheme PusheeExample-Package -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
