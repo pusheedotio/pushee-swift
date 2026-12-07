@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The keys the Notification Service Extension's Info.plist needs (merge into the generated one). -->
+<plist version="1.0">
+<dict>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.usernotifications.service</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).NotificationService</string>
+	</dict>
+	<key>PusheeAppGroup</key>
+	<string>group.com.acme.app.pushee</string>
+	<key>PusheeKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)com.acme.app.shared</string>
+	<!-- Optional: otherwise read from the App Group, where the app writes it at start. -->
+	<!--
+	<key>PusheeAppKey</key>
+	<string>pk_your_app_key</string>
+	-->
+</dict>
+</plist>
