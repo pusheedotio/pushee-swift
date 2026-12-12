@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- Tags: when the project declared a type for a tag key and a value does not fit it, the server leaves that tag out and applies the others. The SDK now logs the left-out keys (never the values) at warning level instead of ignoring them; `setTags` still returns the device's tag set and does not fail. New: `PusheeAPIClient.updateTagsResult(subscriberId:deviceSecret:tags:)` and `TagUpdateResult.rejectedTags`.
+
 ## 1.2.0
 
 - Launch URL: a tap on the notification body (not an action button) opens the push's `pushee.url` with `UIApplication.open` (http(s) in the browser or the app's universal-link handler, other schemes as deep links). Unsafe or unparsable URLs (`javascript:`, `data:`, `file:`, relative, empty) are logged and skipped. New: `PusheeOptions.opensLaunchURL` (default `true`), `PusheeNotification.launchURL`, `PusheeNotificationOpen.launchURL`, `PusheeLaunchURL.safeURL(_:)`. `clicked` is reported as before.

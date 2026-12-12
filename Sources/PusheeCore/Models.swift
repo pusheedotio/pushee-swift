@@ -2,7 +2,7 @@ import Foundation
 
 public enum PusheeSDK {
     /// Sent as `sdk_version`. At most 32 characters from `[0-9A-Za-z.+_-]`.
-    public static let version = "1.2.0"
+    public static let version = "1.3.0"
 }
 
 /// The APNs host the server should use for this build (`apns_environment`).
@@ -79,6 +79,15 @@ public struct IdentityResult: Equatable, Sendable {
     public let subscriberId: String
     public let externalId: String?
     public let identityVerified: Bool
+}
+
+/// The answer of `PUT /api/v1/sdk/devices/{id}/tags`.
+public struct TagUpdateResult: Equatable, Sendable {
+    /// The device's complete tag set after the update.
+    public let tags: [String: String]
+    /// Keys whose value did not fit the type the project declared for them (`rejected_tags`). The server
+    /// left them out and applied the other tags. Empty when nothing was left out.
+    public let rejectedTags: [String]
 }
 
 /// Event types of `POST /api/v1/sdk/devices/{id}/in-app-messages/{message}/events`.

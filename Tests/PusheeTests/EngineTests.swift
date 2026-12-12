@@ -367,6 +367,19 @@ final class EngineDeviceRequestTests: XCTestCase {
         XCTAssertEqual(h.transport.sentRequests.last?.bodyString, #"{"tags":{"level":7,"old":null,"plan":"pro"}}"#)
     }
 
+    func testRejectedTagsAreLoggedAsAWarningNotAnError() async throws {
+        let h = EngineHarness()
+        try await h.registerDevice()
+        h.transport.enqueue(status: 200, json: #"{"tags":{"plan":"pro"},"rejected_tags":["level","birthday"]}"#)
+        let tags = try await h.engine.updateTags(["plan": .set("pro"), "level": .set("high"), "birthday": .set("soon")])
+        XCTAssertEqual(tags, ["plan": "pro"])
+        let warnings = h.logs.lines.filter { $0.0 == .warning }.map(\.1)
+        XCTAssertEqual(warnings.count, 1)
+        XCTAssertTrue(warnings[0].contains("birthday, level"), warnings[0])
+        XCTAssertFalse(warnings[0].contains("high"), "values are never logged")
+        XCTAssertFalse(h.logs.lines.contains { $0.0 == .error })
+    }
+
     func testTagsAreValidatedLocally() async throws {
         let h = EngineHarness()
         try await h.registerDevice()

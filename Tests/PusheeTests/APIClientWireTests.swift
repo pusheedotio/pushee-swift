@@ -134,6 +134,18 @@ final class APIClientWireTests: XCTestCase {
         XCTAssertEqual(request.bodyString, #"{"tags":{"level":7,"logged_in":true,"plan":"pro"}}"#)
     }
 
+    func testTagsResponseWithRejectedTags() async throws {
+        transport.enqueue(status: 200, json: #"{"tags":{"plan":"pro"},"rejected_tags":["level"]}"#)
+        let result = try await client.updateTagsResult(subscriberId: Fixtures.subscriberId, deviceSecret: Fixtures.secret, tags: [
+            "plan": .string("pro"), "level": .string("high"),
+        ])
+        XCTAssertEqual(result, TagUpdateResult(tags: ["plan": "pro"], rejectedTags: ["level"]))
+
+        transport.enqueue(status: 200, json: #"{"tags":{"plan":"pro"},"rejected_tags":"level"}"#)
+        let tolerant = try await client.updateTagsResult(subscriberId: Fixtures.subscriberId, deviceSecret: Fixtures.secret, tags: ["plan": .string("pro")])
+        XCTAssertEqual(tolerant, TagUpdateResult(tags: ["plan": "pro"], rejectedTags: []), "a malformed rejected_tags is ignored")
+    }
+
     func testTagRemovalSendsNull() async throws {
         transport.enqueue(status: 200, json: #"{"tags":{}}"#)
         let tags = try await client.updateTags(subscriberId: Fixtures.subscriberId, deviceSecret: Fixtures.secret, tags: ["logged_in": nil, "plan": nil])

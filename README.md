@@ -30,7 +30,7 @@ One `.p8` key works for both the sandbox and the production APNs host; the SDK t
 
 ### 2. Add the package and capabilities (3 min)
 
-1. Xcode, File, **Add Package Dependencies...**, add `https://github.com/pusheedotio/pushee-swift` (dependency rule: up to next major from `1.2.0`), and add the **Pushee** library to your app target.
+1. Xcode, File, **Add Package Dependencies...**, add `https://github.com/pusheedotio/pushee-swift` (dependency rule: up to next major from `1.3.0`), and add the **Pushee** library to your app target.
 2. App target, Signing & Capabilities:
    - **Push Notifications**.
    - **Background Modes** is not needed (Pushee sends alert pushes, no silent pushes).
@@ -445,4 +445,4 @@ swift test                       # macOS host, no device needed
 xcodebuild -scheme Pushee-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 ```
 
-The tests use a mocked transport and check the wire format against the contract: paths, methods, headers (`X-Pushee-App-Key`, `X-Pushee-Device-Secret` only where required), exact JSON bodies, the error table (401, 402, 404, 405, 413, 422, 429 with `Retry-After`, 5xx), custom events (validation, batches of 50, 422 drop, attribution window), retries and backoff, 401 recovery, the 402 pause, the offline queue, identity re-verification, Live Activity token diffing, in-app message fetching (ETag, 304, 401), lenient decoding, trigger and frequency evaluation and events, and that no secret is ever logged. The example app is in [`Example`](Example).
+The tests use a mocked transport and check the wire format against the contract: paths, methods, headers (`X-Pushee-App-Key`, `X-Pushee-Device-Secret` only where required), exact JSON bodies, the error table (401, 402, 404, 405, 413, 422, 429 with `Retry-After`, 5xx), custom events (validation, batches of 50, 422 drop, attribution window), retries and backoff, 401 recovery, the 402 pause, the offline queue, identity re-verification, Live Activity token diffing, in-app message fetching (ETag, 304, 401), lenient decoding, trigger and frequency evaluation and events, and that no secret is ever logged. `ContractFixturesTests` replays the shared contract fixtures in `Tests/PusheeTests/Contract` (retry outcomes, tag and event validation, APNs payload parsing, launch URL safety), the same cases the Pushee server tests against its API. The example app is in [`Example`](Example).

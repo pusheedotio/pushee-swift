@@ -26,7 +26,8 @@ let package = Package(
         .target(name: "Pushee", dependencies: ["PusheeCore", "PusheeLiveActivities"]),
         // For the Notification Service Extension target only (extension-safe).
         .target(name: "PusheeNotificationService", dependencies: ["PusheeCore"]),
-        .testTarget(name: "PusheeTests", dependencies: ["Pushee", "PusheeCore"]),
+        // Contract/ is a copy of sdks/contract/fixtures (node sdks/contract/sync.mjs), replayed by ContractFixturesTests.
+        .testTarget(name: "PusheeTests", dependencies: ["Pushee", "PusheeCore"], resources: [.copy("Contract")]),
         .testTarget(
             name: "PusheeNotificationServiceTests",
             dependencies: ["PusheeNotificationService", "PusheeCore"]

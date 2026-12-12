@@ -508,8 +508,12 @@ actor PusheeEngine {
             let batchKeys = pendingTags.keys.sorted().prefix(PusheeValidation.maxTagsPerRequest)
             let batch = Dictionary(uniqueKeysWithValues: batchKeys.map { ($0, pendingTags[$0]!) })
             do {
-                latest = try await deviceRequest(attempts: attempts) { api, subscriber, secret in
-                    try await api.updateTags(subscriberId: subscriber, deviceSecret: secret, tags: batch.mapValues { $0.value })
+                let result = try await deviceRequest(attempts: attempts) { api, subscriber, secret in
+                    try await api.updateTagsResult(subscriberId: subscriber, deviceSecret: secret, tags: batch.mapValues { $0.value })
+                }
+                latest = result.tags
+                if !result.rejectedTags.isEmpty {
+                    logger.warning("Tags left out because their value does not fit the type declared for them in the project: \(result.rejectedTags.sorted().joined(separator: ", ")).")
                 }
             } catch let error as PusheeError {
                 if let queued = queuedError(for: error) { throw queued }

@@ -79,6 +79,12 @@ public struct PusheeAPIClient: Sendable {
 
     /// `PUT /api/v1/sdk/devices/{id}/tags`. A nil value removes the tag. Returns the full tag set.
     public func updateTags(subscriberId: String, deviceSecret: String, tags: [String: TagValue?]) async throws -> [String: String] {
+        try await updateTagsResult(subscriberId: subscriberId, deviceSecret: deviceSecret, tags: tags).tags
+    }
+
+    /// `PUT /api/v1/sdk/devices/{id}/tags`, with the keys the server left out because their value did not fit
+    /// the project's declared attribute type (`rejected_tags`, not an error).
+    public func updateTagsResult(subscriberId: String, deviceSecret: String, tags: [String: TagValue?]) async throws -> TagUpdateResult {
         var object: [String: Any] = [:]
         for (key, value) in tags { object[key] = value?.jsonValue ?? NSNull() }
         let response = try await send(
@@ -93,7 +99,8 @@ public struct PusheeAPIClient: Sendable {
         }
         var tagsOut: [String: String] = [:]
         for (key, value) in result { tagsOut[key] = (value as? String) ?? "\(value)" }
-        return tagsOut
+        let rejected = (json["rejected_tags"] as? [Any])?.compactMap { $0 as? String }.filter { !$0.isEmpty } ?? []
+        return TagUpdateResult(tags: tagsOut, rejectedTags: rejected)
     }
 
     /// `PUT /api/v1/sdk/devices/{id}/live-activities/{activity_id}`. Registers or replaces this device's update
